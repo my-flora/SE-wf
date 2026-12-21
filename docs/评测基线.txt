@@ -1,0 +1,276 @@
+评测基线（Step 0）—— 冻结于 2026-12-15 10:24
+================================================================
+用途：此后所有跑分/评测数据都以本文件为参照。下面任何一项变化，之前的分数
+      都不可比，必须新建一份基线（复制本文件，改文件名即可），不要在原文上改。
+
+【仓库快照】
+  分支          hw2-orchestration
+  HEAD          258b9dc2eb78f8207c0bd365c1136d4d3fd566ac
+  工作树        干净（本基线冻结后开始 S1 改动）
+  解释器        3.13.3 (MSC v.1943 64 bit)
+  运行入口      py -3 run_tests.py
+
+【测试基线：676 条 / 36 个模块 / 六层】
+  解析层    59 条    test_spec_parser 34 · test_idea_to_spec 12 · test_generalization 6 · test_idea_choices 7
+  讨论层   208 条    test_discussion 78 · test_roles 34 · test_requirements_ledger 22 · test_clarify_choices 19
+                     test_experts 18 · test_discussion_obs 13 · test_discussion_workflow_obs 9
+                     test_workflow_point_answer 8 · test_decision_answer 7
+  设计层    28 条    test_design_spec 28
+  规划层    78 条    test_pm_agent 27 · test_traceability 24 · test_dynamic_flow 20 · test_templates 7
+  执行层    98 条    test_defect_ledger 38 · test_executor 21 · test_replay_defects 11
+                     test_export_gate 8 · test_web_ledger 8 · test_local_workspace 7 · test_versioning 5
+  流程层   205 条    test_workflow_sessions 46 · test_flow2_contract_closure 25 · test_pipeline 24
+                     test_flow2_guardrails 24 · test_flow2_gate_profile 22 · test_flow2_context_metrics 17
+                     test_delivery_interaction 13 · test_runs 12 · test_flow2_evidence_contract 10
+                     test_single_flow 9 · test_observability 3
+  合计     676 条
+
+  一致性校验（两条都要过，否则就是"绿着但没跑"重演）：
+    1) 各层相加 59+208+28+78+98+205 = 676          ✅ 与 --list 合计一致
+    2) LAYERS 注册模块数 4+9+1+4+7+11 = 36         ✅ 与 tests/test_*.py 文件数 36 一致
+
+【模型通道（.env，跑分时必须钉死）】
+  DEEPSEEK_BASE_URL      https://dashscope.aliyuncs.com/compatible-mode/v1
+  DEEPSEEK_MODEL         qwen4-max            ← 执行
+  DEEPSEEK_PLAN_MODEL    qwen4-max            ← 规划
+  DEEPSEEK_REVIEW_MODEL  qwen3-coder-flash    ← 审查（与执行异构，故意不同）
+
+【关键判定常量（delivery_workflow.py）】
+  GATE_PROFILES            ("demo", "course")     档位：demo 免签收 / course 必须人工签收
+  STRICT_SCOPE             默认开启                SE_WORKFLOW_STRICT_SCOPE=0 可关（仅排障用）
+  OSCILLATION_TO_HUMAN     True                    关了又开 / 同文件一关一开 → 转人工
+  HUMAN_CHECK_METHOD       "human_confirmed"
+  SCOPE_BLOCK_LIMIT        2                       契约拒写熔断
+  AUTHORIZATION_BLOCK_LIMIT 2                      未授权命令熔断
+  MAX_REPAIR_CYCLE         6                       返工总轮次硬上限
+  TESTS_PREFIX             "tests/"
+  EXTERNAL_SUITE_ENV       "SE_WORKFLOW_EXTERNAL_SUITE"   ← S1 新增，外部卷子目录
+
+【环境依赖现状（影响评测，务必记录）】
+  pytest    9.2.0（--user 装在 Roaming\Python\Python313\Scripts）  → 外部卷子通道走 pytest
+  behave    1.3.3（同上，带进 six 1.17.0——**这条依赖就是 six 实例假过的原因**）
+  selenium  4.55.0
+  chromedriver 158.0.8127.91（不在 PATH，跑 S4 前设 CHROMEDRIVER_DIR 指目录）
+  Chrome    158.0.8127.108
+  注意：豆包工作模式的 shell 带 PYTHONNOUSERSITE=1，而流程二子进程走 command_environment()
+        白名单、不继承它 → 同一台机器两套 sys.path。适配器探环境必须用白名单那套。
+
+【复现命令】
+  py -3 run_tests.py --list                   列出各层条数（用于校验上面两张表）
+  py -3 run_tests.py                          全量（约 30s，自动带 SE_WORKFLOW_OFFLINE=1）
+  py -3 run_tests.py --layer 流程层            只跑流程层
+
+【记录规则】
+  - 跑分表里必须带：模型三名、档位、HEAD、跑分日期。缺一项的数不可比。
+  - 离线模式（SE_WORKFLOW_OFFLINE=1）的审查永远 0 问题，那是规则兜底，不是"质量好"。
+  - 报数只报 run_tests.py 的合计，不要报 unittest discover 的数字（会漏模块）。
+
+【增量记录（基线之后发生的变化，不改上面的冻结数字）】
+  2026-12-15  S1  外部卷子通道落码（external_suite / 只读基线 / 拒写 / 退出码判分）
+                  → 新增 tests/test_flow2_external_suite.py 16 条，已注册进流程层
+                  → 全量 676 → 692 条，676 条原有用例 0 失败
+  2026-12-15  S2  玩具题库 benchmarks/toys（calc / money / todo），每个带 reference + naive
+                  → run_toys.py 自检：参考实现全过、笨实现全拦
+  2026-12-15  S2b 补第 4 个玩具 webpage（Web 形态），卷子起真服务 + 发真 HTTP 请求
+                  → 覆盖 web_product / browser 那条路径（E2EDev 全是 Web 项目，前三个玩具都是 CLI）
+                  → run_toys.py：4 个玩具全过；webpage 卷子 9 条用例，naive 挂 2 条（POST 后不可见）
+                  → 单测条数不变（卷子不进 tests/，由 run_toys.py 驱动）
+  2026-12-15  S3  接 NL2Repo-Bench 一个真实例（benchmarks/adapters/nl2repo.py）
+                  → schema：参考实现 118/118、空工作区收集 0 条 → 有效实例
+                  → six：宿主 user-site 装着 six，空工作区 198 条全过 → 判"无法判定"，退出码 3
+                  → 结论：本地没有干净沙箱，判负这一面靠"环境守卫"，不靠运气
+  2026-12-15  S4  接 E2EDev 一条需求（benchmarks/adapters/e2edev.py）
+                  → E2ESD_Bench_07 需求 1：原始实现 6/6 通过、清空页面 0/6 拦住 → 有效实例
+                  → 该需求 6 个场景只验界面结构，抽掉 script.js 仍 6/6，故负控用"清空页面"
+                  → Selenium Manager 必须 SE_OFFLINE=true，否则被代理挂死（90s 超时）
+  2026-12-15  S3/S4 附带：benchmarks/records/score.csv 建表（19 列）并各记一行 self-check
+                  → 新增 tests/test_benchmark_adapters.py 20 条，已注册进流程层
+  2026-12-16  S3/S4 修补：缺执行器不再报成"卷子不成立"
+                  → arena.missing_modules() 前置查 pytest / behave / selenium，缺则打印缺件并返回 2
+                  → 新增 benchmarks/requirements.txt（pytest / behave / selenium，只服务 benchmarks/）
+                  → 干净 venv（只装 pytest）实测：schema 118/118 对 0；six 198/198 对 0
+                     → six 之前的"无法判定"确认是本机 user-site 污染，干净环境里同样有效
+                  → tests/test_benchmark_adapters.py 20 → 24 条；全量 712 → 716 条
+  2026-12-16  S4 修补：驱动不再要求"和写文档的人同版本"
+                  → 新增 benchmarks/adapters/driver.py：读本机 Chrome 版本 → 复用现成驱动 /
+                    缓存 / 从 npmmirror chrome-for-testing 镜像下同主版本 → 塞进 PATH
+                  → 缓存 %LOCALAPPDATA%\se-benchmark-drivers\<版本>，SE_DRIVER_CACHE 可换，
+                    SE_DRIVER_OFFLINE=1 禁止下载（版本对不上直接判 2）
+                  → 实测：空缓存自动下 158.0.8127.107（本机 Chrome 158.0.8127.108），
+                    第一次 原始实现 1/1 对 清空页面 0/1，第二次"现成的…主版本一致"不再下载
+                  → e2edev.check() 把"缺 behave/selenium"提到驱动之前（缺件不该先下 11 MB）
+                  → tests/test_benchmark_adapters.py 24 → 30 条（新增 DriverTest 6 条）
+                  → 全量 716 → 722 条，0 失败 / 54.35s
+  2026-12-16  合并 main（本地成品模式，896da2b）后的新基线
+                  → delivery_workflow.start() 签名两边参数并存：
+                    external_suite + release_profile / required_check_kinds
+                  → CHANGELOG 两侧条目全留；main 新增 local_product/ 与 3 个测试文件
+                  → 全量 722 → 778 条；2 条红，均来自 main，与合并无关：
+                    ① test_local_product_flow 真调模型报 401（本地 .env 的 key 失效）
+                    ② test_workflow_sessions.bulk_finish 在 main 上单跑同样 StopIteration
+  2026-12-16  外部卷子改为"配置传 + 自动搬运"
+                  → project.json: external_suite（工作区内目标目录）/ external_suite_source（来源）
+                  → stage_external_suite()：越界拒、已存在不覆盖、缓存目录不搬
+                  → 执行侧 PYTHONDONTWRITEBYTECODE=1，比对侧忽略 __pycache__/.pytest_cache 等
+                  → tests/test_flow2_external_suite.py 16 → 23 条；全量 778 → 785 条（同样 2 条红）
+  注：上面「36 个模块 / 36 个文件」是冻结时的数字；当前已变 40 个文件 794 条，
+      其中 2 条红属 main 自带（见上）；再要跑分请复制本文件另存一份新基线，
+      不要改本文件的冻结段。
+  2026-12-16  合并 main 后对齐（本地成品模式进场）
+                  → start() 签名三参数并存：external_suite / release_profile / required_check_kinds
+                  → 新增常量：MAX_HUMAN_REPAIR_EXTENSIONS = 4、GATE_PROFILES = ("demo","course")
+                  → 本地成品：profiles/local-web.json 的 required_checks 五项必须全过
+                    （setup/build/unit/smoke/browser）；local_profile 时 gate_profile 强制 course
+                  → local-web 或 course 档未签收时 requires_signoff 卡人工门；local-web 禁止带问题交付
+                  → 新增 EXTERNAL_RESERVED = ("tests",)：卷子不许搬进 tests/（与测试不可变基线重叠 → 死锁）
+                  → tests/test_flow2_external_suite.py 23 → 32 条（Stage 变体 2 条 + ExternalEntryTest 7 条：tests/、tests/x、反斜杠与大小写变体、环境变量、local-web 同开，外加两个放行面）
+                  → 全量 785 → 794 条（同样 2 条红）
+                  → 入口校验放在 start()：_check_external_suite(suite, release_key)，参数/环境变量/配置三条路都过这一道，命中即 ValueError（app.py 转 400 + 原文）
+                  → 实测取证：pytest -q 在工作区根确实收集 exam/test_*.py（1 passed 1 failed，退出码 1）
+                  → 实测取证：本地成品 index.html 首行 {% extends "base.html" %}、无 <title>/<body>，file:// 打开得不到页面结构
+                  → 实测取证：三条入口打印的就是那两句中文原因；原型+卷子、本地成品+无卷子两个组合仍放行
+  2026-12-16  全量转全绿（修掉合并带进来的 2 条红，都不是产品代码问题）
+                  → 红①：test_local_requirements_start_keeps_workspace_empty 用 api_key="test-key" 真发请求
+                    → 401「api key: ****-key is invalid」里的 -key 就是 test-key 的尾巴，真 key 未被使用
+                    → 实测真 key 打 GET /models = HTTP 200；qwen4-max 在 197 个可用模型里
+                    → 改法：给 requirements_workflow.advance 打桩（该测试与网络无关）
+                  → 红②：test_bulk_finish_registers_more_than_24_checks 的 40 条检查全挂 → 返工 → 动作取空
+                    → 三组对照：旧写法第 3 次调用 StopIteration；只补内容仍用 2 个动作 → checks=39 issues=0
+                    → 改法：写入内容满足 check_1..check_39，动作序列保持 2 个（不靠多垫动作蒙过去）
+                  → 全量 794 条 / 0 失败 / 52.92s（SE_WORKFLOW_OFFLINE=1，零联网零额度）
+
+  2026-12-17  S5 真跑 + S6 分层报告 + 题库锁 sha（本批全部改动，尚未提交）
+                  → 新增 benchmarks/adapters/flow2.py：题面当 spec_text → pipeline.run → 卷子摆 exam/ → 循环 advance 到 delivered
+                    → 统计口径：passed 只算 delivered_pass；卷子结果与"是否交付"分开报
+                    → 自动操作员固定一句 AUTO_ANSWER（不按题给提示），每次 waiting 如实计入 human_interventions
+                    → 默认 allow_tests=True（跑分场景本来就该允许），--no-tests 可关
+                    → 批次上限默认 25（--max-batches），--dry-run 零额度自检、--probe 单批探针
+                  → 判定优先级修法（真问题，非调参）：delivery_workflow 新增 _keep_ungrounded(approved, external_ok)
+                    → 原行为：外部卷子已通过时，模型无 repro 的"读代码猜"意见仍会把 approved 救回来阻断交付
+                    → 现行为：external_ok 为真时该类意见只进 review.dropped 留痕，不再驱动返工；卷子没过时行为完全不变
+                    → 实证：同一道 calc 修前 40 批 / 1802s 交付不了 → 修后 24 批 / 673s 到 delivered
+                  → tests/test_flow2_external_suite.py 32 → 35 条（UngroundedFindingPriorityTest 3 条）
+                  → 全量 794 → 797 条 / 0 失败 / 76.22s（SE_WORKFLOW_OFFLINE=1）
+                  → 题库锁 sha：NL2Repo 781a1da1ee41fb8edb0bed22f586d69111610edf（2026-05-13）
+                              E2EDev d280dd144fbff30c237af26c1a76948e2f8857fa（2025-10-16）
+                    → 两份 PROVENANCE.md 加"锁定 commit / 把 raw 里的 main 换成 sha 复核 / 内容指纹"
+                    → 新增 benchmarks/external/verify_manifest.py + MANIFEST.sha256（37 个文件）
+                    → 取证：给 requirements.json 末尾加一个空格 → 报"被改动"+ 多出 .bak、exit 1；还原后 37 个文件一致、exit 0
+                  → S5 实测（benchmarks/records/score.csv，benchmark=flow2 共 6 行）
+                    → calc 1: delivered_pass   卷子 5/5  15 批  230.0s  返工 1  人工 1
+                    → calc 2: delivered_pass   卷子 5/5  13 批  203.0s  返工 0  人工 1
+                    → money 1: undelivered_pass 卷子 5/5  25 批 1328.0s 返工 3  人工 2（第 23-25 批同一条 JSON 解析失败）
+                    → money 2: undelivered_pass 卷子 5/5   5 批 25439.6s（SSL UNEXPECTED_EOF 被重试成 7 小时长挂）
+                    → todo 1: crash（MemoryError：product_checks.py L109 _copy / shutil.copyfile）471.2s
+                    → todo 2: delivered_pass   卷子 6/6  12 批  272.1s  返工 0  人工 1
+                    → 合计：卷子通过 5/6，真正交付 3/6
+                  → S6 交付：docs/adr/ADR-008-外部真值源与分层评测.md（Accepted，五条原则 + S0-S6 采纳清单 + 不做清单 + 11 行分层矩阵 + 7 条出分门禁）
+                            docs/评测报告-分层.md（§0 结论表 / §2 四类判据可信度 / §3 七层条数 / §4 四玩具判别力 / §5 外部题库 / §6 S5 六格 / §7 失败归因 / §8 不能证明什么 / §9 下一步）
+                  → 交接文档口径：794 → 797（§4）、§6 把"本机端到端未跑完"改写为"真跑只覆盖 3 道小题"
+                  → 已知未修（不在本批范围，已写进 ADR-008 §8 遗留第 6 条）：
+                    · 模型回包 JSON 坏掉后只会原样重试，没有降级/截断修复
+                    · 网络错误（SSL EOF）重试策略会变成数小时长挂
+                    · product_checks._copy 对超大文件无防护，会 MemoryError
+
+  2026-12-17  补齐 S5 暴露的三处容错（工作区，未提交）
+                  → llm.py 新增 LLMTransient：SSL EOF / 连接重置 / 响应读半截归为瞬时错误
+                    → _post 拆成 _post(预算控制) + _post_once(单次请求)：最多补 1 次，退避 0.5/1.5s
+                    → 一次调用总预算 = cfg.timeout × 2；超预算直接 LLMTimeout，不再无限重试
+                  → llm.py 新增 _repair_truncated / _insert_missing / _close_open / _first_complete_prefix / _error_excerpt
+                    → 修复原则：只插入不删除（补逗号/冒号/null、补引号补括号、截到括号配平处）
+                    → 明令禁止"回退删除"：会把 {"action","path","content"} 修成 {"action"}，path 丢失
+                    → 修不好返回 _NO_REPAIR，才定向重发一次，回贴内容 1500 → 160 字符
+                  → product_checks.py 新增 MAX_STAGE_FILE_BYTES = 32MB、MAX_STAGE_TOTAL_BYTES = 256MB
+                    → _copy 超限抛 ValueError（带文件名与 MB 数）；run_worker_command 增 except MemoryError
+                  → 新增测试 9 条：test_executor.TestJsonSalvage 7 条、test_local_product_flow 2 条
+                    → 其中「少逗号必须保真」「修不好不许产出半截动作」两条是防回归关键
+                  → 全量 797 → 806 条 / 0 失败 / 56.07s（SE_WORKFLOW_OFFLINE=1）
+                  → 取证（D:\Temp\probe_tolerance.py，零额度）：433 字符坏包修复后 path=money.py、content 380 字符不丢
+                  → 取证：模拟 SSL EOF → 2 次请求 / 0.50s 抛 LLMTimeout（原来 7 小时）
+                  → benchmarks/records/score.csv 删除 2 条 self-check 行，只剩 6 行 flow2 实测（历史失败数据不改写）
+
+  2026-12-17  容错修复后重跑 money 两次（s5b-money-1/2，已并入 score.csv；s5-* 历史行不改写）
+                  → 修前第1次 undelivered_pass 25批 1328.0s → 修后第1次 delivered_pass 10批 203.4s（卷子 5/5）
+                  → 修前第2次 undelivered_pass 5批 25439.6s（SSL 长挂）→ 修后第2次 undelivered_pass 25批 1059.8s（卷子 5/5）
+                  → 结论①：SSL 长挂确认消失，全程无"调用失败"；JSON 坏包一次交付
+                  → 结论②：第2次仍不交付，卡点换成"审查按字面片段找代码"
+                    · 'Decimal(amount.strip())' not found in ...
+                    · 'text = round_money(raw_amount, ndigits)' not found in ...
+                    · 模型写的是带长 docstring 的等价实现，字面匹配找不到即判失败
+                  → 结论③：第25批 repair→execute 时 done 由 9 掉回 3，返工把已完成任务重置（倒退）
+                  → ②③ 属审查判据与返工收敛，本轮未修，记入 docs/评测报告-分层.md §6.1
+
+  2026-12-17  判据降级 + 返工只重置证据任务（工作区，未提交）
+                  → delivery_workflow.py 新增 LITERAL_CHECK_METHODS = {contains, python_symbol, json_key}
+                    → _local_review 算 external_ok；字面检查失败且卷子已通过时：
+                      criterion["verified"] 保持为真、证据仍记 ok=False（留痕）、
+                      issue.reason = acceptance_literal_mismatch（提示级）
+                    → 卷子没过时行为一字不变（判据不被架空）
+                  → delivery_workflow.py 新增 SOFT_ISSUE_REASONS = {acceptance_registration, acceptance_literal_mismatch}
+                    → _review 的两处客观硬筛（hard_keys / hard）都放过它，否则提示在硬筛那关又变阻断
+                  → _apply_repair 返工范围收窄：
+                    → direct = issue_tasks | updates 里的 task_id；编排器只点任务名的不纳入（记 repair.extra_choices）
+                    → reset = direct | splits；done 只按 reset 清，不再按整张影响面清
+                    → 工具超限场景仍硬拒"指定无关任务"（out_of_scope 用 choices ∪ direct 判）
+                  → flow2.py 新增 --run-prefix（默认 s5），重跑换前缀防 run_id 撞号
+                  → 新增测试 4 条：test_flow2_external_suite.LiteralCheckSofteningTest 3 条、
+                    test_workflow_sessions.test_repair_resets_only_tasks_named_by_evidence 1 条
+                  → 全量 806 → 810 条 / 0 失败 / 74.15s（SE_WORKFLOW_OFFLINE=1）
+                  → 实跑 money 一次（s5c-money-1）：undelivered_pass 25 批 952.9s 卷子 5/5
+                    · done 波动 9→3（修前）变成 6→5→6（本次），返工不再清已完成任务
+                    · 字面匹配 not found in ... 已从阻塞 issues 消失
+                    · 仍不交付，卡点换成：模型自写单测 test_below_half_unit_truncates 与规格冲突
+                      （它期待截断、规格要 HALF_UP），而外部卷子 5/5 通过 → 下一迭代再处理
+
+  2026-12-17  自写单测降级（卷子通过时）+ calc/todo 复测 + MemoryError 实测
+                  → delivery_workflow.py：SOFT_ISSUE_REASONS 增加 self_test_conflict
+                    → _local_review 里 needs_unittest 的整体结论：external_ok 时降为提示
+                    → criterion 层 method=unit_test 的单条检查同样降级（只在卷子通过时）
+                    → 卷子没过时行为一字不变；失败的用例名仍留在 issue 文案里供复核
+                  → 新增测试 2 条：test_self_test_conflict_softened_when_suite_passes /
+                    test_self_test_still_blocks_when_suite_fails
+                  → 全量 810 → 812 条 / 0 失败 / 39.92s（SE_WORKFLOW_OFFLINE=1）
+                  → 复测 s5d-calc-1：delivered_pass 16 批 175.6s 卷子 5/5
+                  → 复测 s5d-todo-1：undelivered_pass 20 批 725.7s 卷子 6/6
+                    · 20 批是为控额度设的上限，done 每批 +1（5→6→7）属正常推进，不是死循环
+                    · 字面检查已按预期显示"（提示,不阻断）字面检查未命中"
+                    · 仍卡在模型审查的"AC5 空清单未验证"（带 repro，按 D6 采信），本轮未动
+                  → MemoryError 实测（D:\Temp\probe_todo_memory.py，零联网零额度）：
+                    · 单文件 40MB → ValueError「文件过大……（40.0 MB > 单文件上限 32 MB）」
+                    · 总量 9×30MB=270MB → ValueError「累计已超过 256 MB」
+                    · 模拟 MemoryError 穿透 → run_worker_command 返回 ok=False + 可读原因
+                    · 1MB 正常文件照常拷贝（防炸没把功能改死）
+
+────────────────────────────────────────────────────────────
+2026-12-18 · 只认可执行复现 + 交付口按同一口径（s5e）
+────────────────────────────────────────────────────────────
+根因（两层）：
+  ① _review 里 hard = [i for i in issues if i.reason not in SOFT_ISSUE_REASONS]
+     模型意见 reason 常为空 → "第 104 行这种写法有问题"这类位置指向一律算硬；
+  ② advance 里 if not issues → delivered
+     只要还有任何一条非空 issue（含纯提示）就永远交不出去。
+
+改法：
+  → 新增 _EXECUTABLE_REPRO / _repro_executable(text)：识别命令、解释器、测试编号
+  → 新增 _is_hard_issue(issue, external_ok)：
+      提示原因永不硬；卷子没过 → 全硬（行为一字不改）；
+      卷子通过 → 只有能跑起来的复现才算硬，位置指向降为提示；
+      无 repro 字段的客观失败（语法/单测/命令）照旧硬
+  → _review 的 hard / hard_keys 统一用它（删掉重复赋值）
+  → advance 交付口从 if not issues 改为 blocking / soft 两分，
+    只剩提示级时真交付，并把提示写进 state["soft_issues"]（事件 review.soft_kept / review.soft_delivered）
+  → _UNDELIVERABLE_REASONS = {acceptance_registration, review_required}
+      证据链没闭合的不返工也不交付；离线那条补 reason=review_required
+  → 新增测试 9 条（GroundedOpinionGateTest），全量 812 → 821 条 / 0 失败 / 53.43s
+
+实测：
+  → s5e-todo-1：delivered_pass 16 批 309.6s 卷子 6/6 done 7/7  ← todo 首次交付
+      第 11–15 批仍报验收证据未登记，由验收修复通道消化，第 16 批只剩提示级 → 交付
+  → s5e-money-1：undelivered_pass 25 批（上限）712.5s 卷子 5/5 done 10/10
+      唯一残留：缺少可运行的逐项验收证据；第 23–25 批推进分片审查时撞上限
+      是预算不够，不是判据冲突（对比 s5c：done 只到 6 且反复掉）
+
+仍没解决：
+  → money 的验收登记为何在 10 个任务全做完后仍报缺失，未定位到具体 criterion
+  → 卷子只覆盖 5–6 条时，被降级的意见里可能含真 bug，这层没加固
+  → 未加批次重跑 money 验证"预算够就能交付"

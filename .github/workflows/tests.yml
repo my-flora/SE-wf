@@ -1,0 +1,45 @@
+name: tests
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+# 用 windows-latest 而不是 ubuntu：项目里有依赖 TEMP、WORKFLOW_BROWSER_CHANNEL(msedge)
+# 的平台相关逻辑，测试也按 Windows 行为断言过，换平台会红在环境差异上而不是代码上。
+jobs:
+  unittest:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.13"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      # 卷子执行器：外部题库的用例本身就是 pytest / behave 规格，判决靠它们跑退出码。
+      # runner 是干净镜像，不装就会红在「缺执行器」而不是代码上（与本地基线保持一致）。
+      - name: Install suite runners
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pytest behave selenium
+
+      - name: Run unit tests (offline, no API key required)
+        env:
+          SE_WORKFLOW_OFFLINE: "1"
+        # -X utf8：Windows 默认 GBK，中文断言和 markdown 读写会炸
+        # 日志先落文件再回放尾部：-v 输出上千行，平台只截末段，失败行会被截掉看不见。
+        run: |
+          python -X utf8 -m unittest discover -s tests -v *> test.log
+          $code = $LASTEXITCODE
+          Get-Content test.log -Tail 30
+          if ($code -ne 0) {
+            Write-Host "==== 失败用例清单 ===="
+            Get-Content test.log | Select-String -Pattern "^(FAIL|ERROR):"
+          }
+          exit $code

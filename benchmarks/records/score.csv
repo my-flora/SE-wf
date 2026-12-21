@@ -1,0 +1,16 @@
+﻿run_id,benchmark,task_id,attempt,model,gate_profile,spec_version,requirements_total,requirements_covered,tasks_total,tasks_done,unittest_pass,external_pass,deploy_ok,repair_cycles,human_interventions,wall_clock_s,gate_result,note
+s5-calc-1,flow2,calc,1,qwen4-max,demo,23feed8ae197,4,,4,4,,5/5,,1,1,230.0,delivered_pass,到 delivered 用了 15 批；卷子通过（5/5）
+s5-calc-2,flow2,calc,2,qwen4-max,demo,23feed8ae197,4,,6,6,,5/5,,0,1,203.0,delivered_pass,到 delivered 用了 13 批；卷子通过（5/5）
+s5-money-1,flow2,money,1,qwen4-max,demo,c8decea082f3,4,,7,9,,5/5,,3,2,1328.0,undelivered_pass,停在 execute/25 批；卷子通过（5/5）
+s5-money-2,flow2,money,2,qwen4-max,demo,c8decea082f3,4,,8,4,,5/5,,0,0,25439.6,undelivered_pass,停在 repair/5 批；卷子通过（5/5）
+s5-todo-1,flow2,todo,1,qwen4-max,demo,3d93b1f24da4,4,,8,,,,,,,471.2,crash,MemoryError: 
+s5-todo-2,flow2,todo,2,qwen4-max,demo,3d93b1f24da4,4,,7,7,,6/6,,0,1,272.1,delivered_pass,到 delivered 用了 12 批；卷子通过（6/6）
+s5b-money-1,flow2,money,1,qwen4-max,demo,c8decea082f3,4,,5,5,,5/5,,0,1,203.4,delivered_pass,【容错修复后重跑】到 delivered 用了 10 批；卷子通过（5/5）
+s5b-money-2,flow2,money,2,qwen4-max,demo,c8decea082f3,4,,9,3,,5/5,,2,1,1059.8,undelivered_pass,【容错修复后重跑】停在 execute/25 批；卷子通过（5/5）
+s5c-money-1,flow2,money,1,qwen4-max,demo,c8decea082f3,4,,6,6,,5/5,,3,3,952.9,undelivered_pass,【判据降级+返工保留重跑】停在 execute/25 批；卷子通过（5/5）
+s5d-calc-1,flow2,calc,1,qwen4-max,demo,23feed8ae197,4,,3,3,,5/5,,1,1,175.6,delivered_pass,【自写单测降级后复测】到 delivered 用了 16 批；卷子通过（5/5）
+s5d-todo-1,flow2,todo,1,qwen4-max,demo,3d93b1f24da4,4,,8,7,,6/6,,1,1,725.7,undelivered_pass,【自写单测降级后复测】停在 execute/20 批（20 是本次为控额度的批次上限，非缺陷）；卷子通过（6/6）
+s5e-money-1,flow2,money,1,qwen4-max,demo,c8decea082f3,4,,10,10,,5/5,,1,1,712.5,undelivered_pass,【卷子通过后只认可执行复现】停在 review/25 批；卷子通过（5/5）
+s5e-todo-1,flow2,todo,1,qwen4-max,demo,3d93b1f24da4,4,,7,7,,6/6,,1,1,309.6,delivered_pass,【卷子通过后只认可执行复现】到 delivered 用了 16 批；卷子通过（6/6）
+s5f-money-1,flow2,money,1,qwen4-max,demo,c8decea082f3,4,,6,6,,5/5,,0,1,368.0,delivered_pass,【验收定位+覆盖兜底后复测】到 delivered 用了 14 批；全程 0 条 issue（非降级放过）；卷子通过（5/5）
+s5f-todo-1,flow2,todo,1,qwen4-max,demo,3d93b1f24da4,4,,8,8,,6/6,,0,1,451.7,delivered_pass,【验收定位+覆盖兜底后复测】到 delivered 用了 16 批；覆盖兜底未误伤；卷子通过（6/6）

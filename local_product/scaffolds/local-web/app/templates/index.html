@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="panel">
+  <span class="badge">本地成品</span>
+  <h1 data-testid="app-title">{{ product_name }}</h1>
+  <p class="muted">应用已在本机启动。数据保存在当前用户的数据目录中，不需要登录，也不依赖外部服务。</p>
+  <div class="empty" data-testid="empty-state">产品功能页面将在这里出现。</div>
+</section>
+{% endblock %}

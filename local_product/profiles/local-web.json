@@ -1,0 +1,65 @@
+{
+  "key": "local-web",
+  "name": "本地 Web 成品",
+  "version": 1,
+  "description": "从空目录生成只在本机运行和交付的 Web 成品：一键脚本启动、单用户、免登录、SQLite 存储、运行时不依赖外部服务。",
+  "stack": {
+    "id": "python-fastapi-sqlite",
+    "python": ">=3.10",
+    "framework": "FastAPI",
+    "templating": "Jinja2",
+    "interactivity": "HTMX（随包本地提供）",
+    "database": "SQLite",
+    "orm": "SQLAlchemy",
+    "migrations": "Alembic",
+    "test": "pytest + Playwright"
+  },
+  "runtime": {
+    "single_user": true,
+    "authentication": false,
+    "external_services": false,
+    "bind": "127.0.0.1",
+    "data_location": "system-user-data-directory"
+  },
+  "workspace": {
+    "must_be_empty": true
+  },
+  "scaffold": "local-web",
+  "required_checks": [
+    "setup",
+    "build",
+    "unit",
+    "smoke",
+    "browser"
+  ],
+  "first_run": {
+    "start_script": "start.bat",
+    "python": ">=3.10",
+    "network_required": true,
+    "network_purpose": "首次创建虚拟环境并安装锁定依赖"
+  },
+  "constraints": [
+    "交付形态为本机 Web 应用，只能通过本机浏览器访问，不提供公网部署。",
+    "技术栈固定为 Python 3.10+、FastAPI、Jinja2、HTMX、SQLite、SQLAlchemy、Alembic；不得改用其他 Web 框架或引入 Node 构建。",
+    "只支持本地单用户使用，不实现登录、注册、账号密码、鉴权、角色权限、多人协作或远程访问。",
+    "业务数据只保存在本机 SQLite 和本地文件中，不得依赖云数据库、对象存储、在线同步或外部 API。",
+    "运行时不依赖短信、邮件通知、推送、支付、地图、第三方登录或远端大模型等外部服务。",
+    "运行时不访问外部网络，页面样式、脚本和字体等静态资源必须随发布包本地提供，不得引用 CDN。",
+    "服务只监听 127.0.0.1，用户通过发布包中的 start.bat 在本机启动。",
+    "目标机器需预装 Python 3.10+，首次启动允许联网安装锁定依赖；安装完成后运行时必须可离线使用。"
+  ],
+  "blocked_features": {
+    "authentication": [
+      "登录", "注册", "验证码", "账号密码", "密码找回", "鉴权", "单点登录", "第三方登录",
+      "OAuth", "SSO", "RBAC", "权限管理", "角色权限", "用户权限", "多人协作", "多用户", "协作编辑",
+      "远程访问", "login", "signup", "sign in"
+    ],
+    "external_services": [
+      "在线支付", "支付接口", "发起支付", "扫码支付", "微信支付", "支付宝", "在线付款", "退款接口",
+      "短信发送", "短信验证码", "发送短信", "邮件通知", "发送邮件", "邮件提醒",
+      "推送通知", "消息推送", "云数据库", "云存储", "对象存储", "在线同步", "云端同步",
+      "远端大模型", "大模型接口", "OpenAI", "DeepSeek", "第三方API", "外部API", "开放平台",
+      "地图服务", "天气接口", "CDN"
+    ]
+  }
+}

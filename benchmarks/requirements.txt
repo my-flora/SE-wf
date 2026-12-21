@@ -1,0 +1,13 @@
+# 只给 benchmarks/ 用（跑题库自检、玩具卷子）。
+# 流程二（delivery_workflow.py）本体不需要这些。
+#
+#   py -3 -m pip install --user -r benchmarks/requirements.txt
+#
+# S4（E2EDev）还要 chromedriver，但**不用手动装**：
+#   benchmarks/adapters/driver.py 会读本机 Chrome 版本，现成的用现成的，
+#   对不上就从 npmmirror 的 chrome-for-testing 镜像下同主版本，放进
+#   %LOCALAPPDATA%\se-benchmark-drivers\<版本>（SE_DRIVER_CACHE 可换）。
+#   离线机器：自己放一份驱动并设 CHROMEDRIVER_DIR，或 SE_DRIVER_OFFLINE=1 让适配器直说缺什么。
+pytest>=8
+behave>=1.2.6
+selenium>=4.20

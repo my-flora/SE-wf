@@ -1,0 +1,36 @@
+.env
+.env.*
+!.env.example
+.venv/
+projects/
+# 专家库是本地状态（用户自己加的专家、配的模型），跟 projects/ 一样不入库：
+# 入库会让每个人拉下来的默认名单被上一个提交者的配置覆盖。文件不存在时是空库 + 8 位内置专家。
+data/
+# 未绑定项目的运行记录（观测数据是运行产物，不入库）
+runs/
+__pycache__/
+*.py[cod]
+server.log
+server-error.log
+demo_server.log
+*.log
+
+# 汇报 PPT 的构建脚本与素材（含 node_modules、截图，体积上百 MB）
+_ppt/
+
+# 实测/演示跑出来的项目工作区与导出包（运行产物，不入库）
+# 必须逐个锚定：写成 example*/ 会把 examples/ 里的样例规格一起忽略掉，
+# 而 examples/ 是测试要读的输入（spec_case_a/b/c.md），少了它们测试直接红。
+/example/
+/example3/
+/example4/
+/exapmle2/
+
+# 设计审阅用的临时截图脚本与产物
+_shot*
+_crop*
+_edgetmp*
+_check.js
+
+# 本地验证临时目录（依赖安装/脚手架检查失败时可能残留）
+.tmp-*/

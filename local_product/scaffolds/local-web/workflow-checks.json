@@ -1,0 +1,40 @@
+{
+  "commands": [
+    {
+      "id": "setup-env",
+      "kind": "setup",
+      "argv": ["python", "-m", "venv", ".venv"],
+      "timeout": 180
+    },
+    {
+      "id": "setup-deps",
+      "kind": "setup",
+      "argv": ["project_python", "-m", "pip", "install", "--disable-pip-version-check", "--no-input", "-r", "requirements-dev.lock"],
+      "timeout": 900
+    },
+    {
+      "id": "build",
+      "kind": "build",
+      "argv": ["project_python", "-m", "compileall", "-q", "app", "scripts", "tests"],
+      "timeout": 180
+    },
+    {
+      "id": "unit",
+      "kind": "unit",
+      "argv": ["project_python", "-m", "pytest", "-q"],
+      "timeout": 300
+    },
+    {
+      "id": "smoke",
+      "kind": "smoke",
+      "argv": ["project_python", "scripts/smoke.py"],
+      "timeout": 180
+    },
+    {
+      "id": "browser",
+      "kind": "browser",
+      "argv": ["project_python", "scripts/browser_check.py"],
+      "timeout": 300
+    }
+  ]
+}

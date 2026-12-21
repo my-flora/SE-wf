@@ -1,0 +1,140 @@
+[
+  {
+    "case": "救助上报",
+    "group": "A",
+    "model": "deepseek-chat",
+    "rounds": [
+      [
+        {
+          "name": "页面启动",
+          "ok": true,
+          "detail": "通过"
+        },
+        {
+          "name": "拒绝空白输入",
+          "ok": true,
+          "detail": "通过"
+        },
+        {
+          "name": "新增并展示记录",
+          "ok": true,
+          "detail": "通过"
+        },
+        {
+          "name": "刷新后保留记录",
+          "ok": true,
+          "detail": "通过"
+        },
+        {
+          "name": "删除记录并持久化",
+          "ok": true,
+          "detail": "通过"
+        }
+      ]
+    ],
+    "calls": 1,
+    "tokens": 1523,
+    "seconds": 11.12
+  },
+  {
+    "case": "救助上报",
+    "group": "B",
+    "model": "deepseek-chat",
+    "rounds": [
+      [
+        {
+          "name": "页面启动",
+          "ok": true,
+          "detail": "通过"
+        },
+        {
+          "name": "拒绝空白输入",
+          "ok": true,
+          "detail": "通过"
+        },
+        {
+          "name": "新增并展示记录",
+          "ok": true,
+          "detail": "通过"
+        },
+        {
+          "name": "刷新后保留记录",
+          "ok": true,
+          "detail": "通过"
+        },
+        {
+          "name": "删除记录并持久化",
+          "ok": true,
+          "detail": "通过"
+        }
+      ]
+    ],
+    "calls": 2,
+    "tokens": 3080,
+    "seconds": 16.28
+  },
+  {
+    "case": "救助上报",
+    "group": "C",
+    "model": "deepseek-chat",
+    "rounds": [
+      [
+        {
+          "name": "页面启动",
+          "ok": true,
+          "detail": "通过"
+        },
+        {
+          "name": "拒绝空白输入",
+          "ok": true,
+          "detail": "通过"
+        },
+        {
+          "name": "新增并展示记录",
+          "ok": false,
+          "detail": "page.reload: net::ERR_ABORTED; maybe frame was detached?\nCall log:\n\u001b[2m  - waiting for navigation until \"load\"\u001b[22m\n"
+        },
+        {
+          "name": "刷新后保留记录",
+          "ok": false,
+          "detail": "page.reload: net::ERR_ABORTED; maybe frame was detached?\nCall log:\n\u001b[2m  - waiting for navigation until \"load\"\u001b[22m\n"
+        },
+        {
+          "name": "删除记录并持久化",
+          "ok": false,
+          "detail": "locator.click: Timeout 2400ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#records [data-delete]').first()\u001b[22m\n"
+        }
+      ],
+      [
+        {
+          "name": "页面启动",
+          "ok": true,
+          "detail": "通过"
+        },
+        {
+          "name": "拒绝空白输入",
+          "ok": true,
+          "detail": "通过"
+        },
+        {
+          "name": "新增并展示记录",
+          "ok": true,
+          "detail": "通过"
+        },
+        {
+          "name": "刷新后保留记录",
+          "ok": true,
+          "detail": "通过"
+        },
+        {
+          "name": "删除记录并持久化",
+          "ok": true,
+          "detail": "通过"
+        }
+      ]
+    ],
+    "calls": 4,
+    "tokens": 6096,
+    "seconds": 23.79
+  }
+]

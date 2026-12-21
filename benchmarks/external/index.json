@@ -1,0 +1,37 @@
+{
+ "specs": {
+  "054314b55a4d": {
+   "instance": "todo",
+   "suite_source": "benchmarks/toys/todo/tests",
+   "suite_target": "todo"
+  },
+  "16f4e20bced1": {
+   "instance": "money",
+   "suite_source": "benchmarks/toys/money/tests",
+   "suite_target": "money"
+  },
+  "6601199d9142": {
+   "instance": "dc",
+   "registered_at": "2026-12-18T19:35:10",
+   "suite_source": "benchmarks/suites/ordering-contract/tests",
+   "suite_target": "ordering-contract"
+  },
+  "6bfbd6d5a6f6": {
+   "instance": "webpage",
+   "suite_source": "benchmarks/toys/webpage/tests",
+   "suite_target": "webpage"
+  },
+  "af0e17eb875a": {
+   "instance": "calc",
+   "suite_source": "benchmarks/toys/calc/tests",
+   "suite_target": "calc"
+  },
+  "b8ea55ca4749": {
+   "instance": "校园食堂",
+   "registered_at": "2026-12-20T13:52:05",
+   "suite_source": "benchmarks/suites/ordering-contract/tests",
+   "suite_target": "ordering-contract"
+  }
+ },
+ "version": 1
+}

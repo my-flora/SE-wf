@@ -1,0 +1,86 @@
+:root {
+  --bg: #f6f4ef;
+  --panel: #fffdf8;
+  --ink: #20251f;
+  --muted: #6e756b;
+  --line: #ddd8cc;
+  --accent: #2f6f57;
+  --accent-soft: #e5f1eb;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.65 "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+}
+
+a { color: var(--accent); }
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px clamp(18px, 4vw, 48px);
+  border-bottom: 1px solid var(--line);
+  background: rgba(255, 253, 248, .94);
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  backdrop-filter: blur(8px);
+}
+
+.brand { font-size: 18px; font-weight: 700; letter-spacing: .01em; }
+.version { color: var(--muted); font-size: 12px; }
+.app-main { max-width: 1080px; margin: 0 auto; padding: clamp(22px, 4vw, 52px) 18px 64px; }
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: clamp(20px, 3vw, 34px);
+  box-shadow: 0 16px 44px rgba(39, 48, 35, .07);
+}
+h1 { font-size: clamp(26px, 4vw, 40px); line-height: 1.2; margin: 0 0 12px; }
+h2 { font-size: 20px; margin: 0 0 10px; }
+p { margin: 8px 0; }
+.muted { color: var(--muted); }
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+}
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 15px;
+  border: 1px solid var(--accent);
+  border-radius: 9px;
+  background: var(--accent);
+  color: white;
+  font: inherit;
+  cursor: pointer;
+  text-decoration: none;
+}
+.button.secondary { background: transparent; color: var(--accent); }
+input, textarea, select {
+  width: 100%;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: white;
+  color: var(--ink);
+  font: inherit;
+}
+label { display: block; margin: 12px 0 5px; font-weight: 600; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.empty { padding: 34px 16px; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: 12px; }
+@media (max-width: 640px) { .app-header { padding-inline: 16px; } .app-main { padding-inline: 12px; } }
